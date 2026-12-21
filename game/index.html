@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="红楼梦金陵十二钗 · 复古 90 年代 32-bit 像素换装小游戏（全 8 套原著穿搭，逐层完整穿戴，Fusion Pixel 开源像素字，中英双语）" />
+  <meta name="keywords" content="红楼梦, 金陵十二钗, 王熙凤, 薛宝钗, 林黛玉, 史湘云, 妙玉, 像素换装, 复古游戏UI, Dream of the Red Chamber, 90s pixel dress-up" />
+  <title>红楼梦 · 全 8 套复古像素换装 / Dream of the Red Chamber · 90s Pixel Dress-Up</title>
+  <style>
+    @font-face {
+      font-family: "FusionPixelProp";
+      src: url("./assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "FusionPixelMono";
+      src: url("./assets/fonts/fusion-pixel-12px-monospaced-zh_hans.ttf.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBMPlexMonoLocal";
+      src: url("./assets/fonts/IBMPlexMono-Regular.otf") format("opentype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --font-pixel: "FusionPixelProp", monospace;
+      --font-pixel-mono: "FusionPixelMono", monospace;
+      --font-serif-clear: "Source Han Serif SC", "Source Han Serif CN", "Noto Serif SC", "Songti SC", "STSong", serif;
+      --font-code-clear: "IBMPlexMonoLocal", "Source Han Serif SC", "Songti SC", ui-monospace, monospace;
+      --bg-deep: #0c1622;
+      --panel-navy: #1c2e43;
+      --panel-dark: #152436;
+      --gold: #dfc078;
+      --gold-bright: #fae6a2;
+      --gold-dim: #9d834b;
+      --red-btn: #9e342a;
+      --red-btn-hi: #c45644;
+      --red-btn-sh: #661c18;
+      --code-btn: #22485c;
+      --code-btn-hi: #3c7086;
+      --code-btn-sh: #122a38;
+      --mint-code: #9af4de;
+      --ink-cream: #f4ecdc;
+      --ink-muted: #b3c2d0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--ink-cream);
+      font-family: "FusionPixelProp", monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .app-wrap {
+      width: min(100vw, 1344px);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 顶部 8 套角色档案切换条（复古深石青像素风格，自适应换行无横滚） */
+    .archive-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #142232;
+      border: 2px solid var(--gold-dim);
+      padding: 6px 8px;
+      box-shadow: inset 0 0 0 2px #263c54;
+    }
+
+    .archive-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .char-tab {
+      background: #18293c;
+      border: 2px solid #596f84;
+      color: var(--ink-muted);
+      font-family: "FusionPixelProp", monospace;
+      font-size: 13px;
+      padding: 5px 8px;
+      cursor: pointer;
+      transition: all 0.08s steps(2);
+      white-space: nowrap;
+    }
+
+    .char-tab:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .char-tab.active {
+      background: #7c2c24;
+      border-color: var(--gold-bright);
+      color: #fff6e0;
+      box-shadow: inset 0 2px 0 rgba(255, 224, 166, 0.3);
+    }
+
+    .lang-btn {
+      background: #1d394b;
+      border: 2px solid var(--mint-code);
+      color: #e4fcf4;
+      font-family: "FusionPixelMono", monospace;
+      font-size: 13px;
+      padding: 5px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover { filter: brightness(1.15); }
+
+    /* 主游戏舞台：桌面 16:9 纯正 90 年代像素单机双栏；手机端上下自适应无横滚 */
+    .game-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--panel-navy);
+      display: grid;
+      grid-template-columns: 48.6% 51.4%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), 0 0 0 2px #364e68;
+      overflow: hidden;
+    }
+
+    .crt-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.07) 0px,
+          rgba(0, 0, 0, 0.07) 1px,
+          rgba(255, 255, 255, 0.01) 2px,
+          transparent 4px
+        ),
+        radial-gradient(ellipse at center, transparent 62%, rgba(6, 12, 20, 0.22) 100%);
+    }
+
+    /* 左侧人物雕花木框舞台 */
+    .stage-panel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #201710;
+      overflow: hidden;
+    }
+
+    .stage-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.14s steps(3);
+    }
+
+    .stage-img.active { opacity: 1; }
+
+    .stage-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: rgba(255, 250, 224, 0);
+      z-index: 12;
+      transition: background 0.16s steps(3);
+    }
+
+    .stage-flash.pop { background: rgba(255, 250, 224, 0.25); }
+
+    .stage-sweep {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 13;
+      background: linear-gradient(118deg, transparent 30%, rgba(255, 248, 210, 0.46) 50%, transparent 70%);
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+
+    .stage-sweep.run { animation: sweepAnim 0.72s ease-out forwards; }
+    @keyframes sweepAnim {
+      0% { transform: translateX(-115%); opacity: 0.95; }
+      100% { transform: translateX(115%); opacity: 0; }
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 16;
+    }
+
+    /* [源码]/[CODE]：复古深石青 JSON 图层结构视图 */
+    .debug-layer {
+      position: absolute;
+      inset: 4.5%;
+      pointer-events: none;
+      z-index: 22;
+      opacity: 0;
+      transition: opacity 0.14s steps(2);
+      background-image:
+        linear-gradient(to right, rgba(132, 232, 214, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(132, 232, 214, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid rgba(154, 244, 222, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+    }
+
+    .debug-layer.on { opacity: 1; }
+
+    .debug-banner {
+      align-self: flex-start;
+      background: rgba(16, 30, 44, 0.92);
+      border: 2px solid var(--mint-code);
+      color: var(--mint-code);
+      font-family: var(--font-code-clear);
+      font-size: clamp(14px, 1.15vw, 16px);
+      padding: 4px 10px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    .json-card {
+      background: rgba(15, 27, 42, 0.94);
+      border: 2px solid var(--gold);
+      box-shadow: inset 0 0 0 2px rgba(94, 152, 168, 0.55), 3px 3px 0 rgba(0, 0, 0, 0.55);
+      padding: 12px 14px;
+      font-family: var(--font-code-clear);
+      font-size: clamp(14px, 1.05vw, 16px);
+      line-height: 1.58;
+      color: #f4eedc;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .j-key { color: #f6d67e; }
+    .j-str { color: #f4eedc; }
+    .j-arr { color: #b6ece0; }
+    .j-num { color: #9ef2de; }
+    .j-punc { color: #9ab4c6; }
+
+    /* 右侧深石青装备面板 */
+    .ui-panel {
+      position: relative;
+      height: 100%;
+      padding: 2.2% 3.2%;
+      background: radial-gradient(circle at 50% 28%, #223850 0%, #192a3d 70%, #142232 100%);
+      display: flex;
+      flex-direction: column;
+      border-left: 3px solid #2e455d;
+    }
+
+    .ui-frame {
+      flex: 1;
+      border: 2px solid var(--gold-dim);
+      box-shadow: inset 0 0 0 3px #122030, inset 0 0 0 5px #38516b;
+      padding: 2.4% 3.4% 2.6%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5%;
+    }
+
+    .plaque {
+      background: repeating-linear-gradient(to bottom, #634632 0px, #634632 3px, #583e2c 3px, #583e2c 6px);
+      border: 2px solid var(--gold);
+      box-shadow: inset 0 0 0 2px #3c281b, 0 3px 0 #101b29;
+      padding: 7px 12px;
+      text-align: center;
+    }
+
+    .plaque-title {
+      font-size: clamp(15px, 1.8vw, 24px);
+      letter-spacing: 0.1em;
+      color: #f8efdc;
+      text-shadow: 2px 2px 0 #2b1a10;
+    }
+
+    .plaque-sub {
+      font-family: var(--font-serif-clear);
+      font-size: clamp(13px, 1.05vw, 15px);
+      color: #e8dcc2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+      margin-top: 3px;
+      opacity: 0.95;
+    }
+
+    .slots-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .slots-row {
+      display: flex;
+      justify-content: center;
+      gap: 4.5%;
+    }
+
+    .slot-card {
+      width: 27%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      outline: none;
+    }
+
+    .slot-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #192b3f;
+      box-shadow: 0 4px 0 rgba(8, 15, 24, 0.72);
+      transition: transform 0.08s steps(2), filter 0.12s steps(2);
+      overflow: hidden;
+    }
+
+    .slot-box img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .slot-card.locked .slot-box { filter: brightness(0.66) saturate(0.85); }
+
+    .slot-card.next-guide .slot-box {
+      filter: brightness(0.98);
+      box-shadow: 0 0 0 3px var(--gold-bright), 0 0 14px rgba(250, 230, 162, 0.45);
+      animation: nextPulse 1.1s steps(2) infinite;
+    }
+    @keyframes nextPulse {
+      0%, 100% { box-shadow: 0 0 0 3px #fae6a2, 0 0 14px rgba(250, 230, 162, 0.45); }
+      50% { box-shadow: 0 0 0 3px #c8a252, 0 0 6px rgba(250, 230, 162, 0.18); }
+    }
+
+    .slot-card.equipped .slot-box {
+      filter: brightness(1.06);
+      box-shadow: 0 0 0 2px var(--gold), 0 4px 0 rgba(8, 15, 24, 0.7);
+    }
+
+    .slot-card:active .slot-box { transform: translateY(2px); }
+
+    .slot-num {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      background: rgba(20, 32, 48, 0.92);
+      border: 2px solid var(--gold);
+      color: var(--gold-bright);
+      font-family: "FusionPixelMono", monospace;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+
+    .slot-check {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      background: rgba(28, 42, 66, 0.94);
+      border: 2px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-family: "FusionPixelMono", monospace;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+
+    .slot-card.equipped .slot-check { display: flex; }
+
+    .slot-label {
+      font-family: var(--font-serif-clear);
+      font-size: clamp(14px, 1.28vw, 18px);
+      font-weight: 500;
+      color: var(--ink-cream);
+      text-shadow: 0 1px 2px rgba(8, 14, 24, 0.85), 1px 2px 0 rgba(8, 14, 24, 0.65);
+      white-space: nowrap;
+    }
+
+    /* 底部色卡条 + 等宽色号属性栏 */
+    .palette-panel {
+      background: var(--panel-dark);
+      border: 2px solid #8fa3b4;
+      box-shadow: inset 0 0 0 2px #364e66;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .palette-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .palette-left { display: flex; align-items: center; gap: 8px; }
+    .palette-title {
+      font-family: var(--font-serif-clear);
+      font-size: clamp(14px, 1.12vw, 16px);
+      color: #e2dac8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+    }
+    .swatches { display: flex; gap: 6px; }
+
+    .swatch {
+      width: clamp(18px, 2vw, 28px);
+      height: clamp(14px, 1.5vw, 20px);
+      border: 2px solid #b8a376;
+      background: #141e2c;
+      transition: transform 0.12s steps(2);
+    }
+
+    .swatch.lit {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 8px rgba(250, 230, 162, 0.45);
+      transform: scale(1.06);
+    }
+
+    .order-badge {
+      font-family: var(--font-code-clear);
+      font-size: clamp(13px, 1vw, 15px);
+      color: #9ac4c0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    .attr-line {
+      font-family: var(--font-serif-clear);
+      font-size: clamp(14px, 1.18vw, 17px);
+      min-height: 1.5em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-cream);
+      text-shadow: 0 1px 2px rgba(8, 14, 24, 0.85);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 英文衣服名较长，横屏时会被截掉，所以只对英文放开换行（中文不变） */
+    .attr-line.wrap-en {
+      white-space: normal;
+      flex-wrap: wrap;
+      overflow: visible;
+      row-gap: 0;
+      column-gap: 6px;
+      line-height: 1.3;
+    }
+
+    .attr-hex {
+      font-family: var(--font-code-clear);
+      color: var(--gold-bright);
+    }
+    .attr-warn { color: #ffb899; }
+    .attr-debug { color: var(--mint-code); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .retro-btn {
+      font-family: "FusionPixelProp", monospace;
+      font-size: clamp(12px, 1.2vw, 16px);
+      letter-spacing: 0.06em;
+      padding: 8px 6px;
+      cursor: pointer;
+      border: 2px solid var(--gold);
+      background: var(--red-btn);
+      color: #fff4da;
+      text-shadow: 1px 2px 0 #1b1014;
+      box-shadow: inset 0 3px 0 var(--red-btn-hi), inset 0 -3px 0 var(--red-btn-sh), 0 3px 0 #0d1622;
+    }
+    .retro-btn:hover { filter: brightness(1.12); }
+    .retro-btn:active { transform: translateY(2px); }
+
+    .retro-btn.code-btn {
+      background: var(--code-btn);
+      border-color: #a9d6c6;
+      color: #e8fcf2;
+      font-family: "FusionPixelMono", monospace;
+      box-shadow: inset 0 3px 0 var(--code-btn-hi), inset 0 -3px 0 var(--code-btn-sh), 0 3px 0 #0d1622;
+    }
+    .retro-btn.code-btn.active {
+      border-color: var(--mint-code);
+      box-shadow: 0 0 12px rgba(154, 244, 222, 0.45), inset 0 3px 0 var(--code-btn-hi);
+    }
+
+    /* 手机 / 竖屏自适应布局（零横向滚动条，全页面文字保底 14px） */
+    @media (max-width: 820px) {
+      .game-shell {
+        aspect-ratio: auto;
+        grid-template-columns: 1fr;
+      }
+      .stage-panel {
+        aspect-ratio: 653 / 756;
+        width: 100%;
+      }
+      .ui-panel {
+        border-left: none;
+        border-top: 3px solid #2e455d;
+        padding: 12px;
+      }
+      .ui-frame { gap: 12px; padding: 12px; }
+      .slot-card { width: 30%; }
+      .char-tab { font-size: 14px; padding: 6px 8px; }
+      .lang-btn { font-size: 14px; padding: 6px 12px; }
+      .plaque-title { font-size: 20px; }
+      .plaque-sub { font-size: 14px; }
+      .slot-label { font-size: 15px; }
+      .palette-title { font-size: 14px; }
+      .order-badge { font-size: 14px; }
+      .attr-line { font-size: 15px; white-space: normal; line-height: 1.45; }
+      .retro-btn { font-size: 16px; padding: 10px 6px; }
+      .debug-banner { font-size: 14px; }
+      .json-card { font-size: 14px; line-height: 1.5; }
+      .slot-num, .slot-check { width: 22px; height: 22px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="archive-bar">
+      <div class="archive-tabs" id="archiveTabs"></div>
+      <button class="lang-btn" id="langBtn">EN</button>
+    </div>
+
+    <div class="game-shell">
+      <div class="stage-panel">
+        <div id="stageStack"></div>
+        <div class="stage-flash" id="stageFlash"></div>
+        <div class="stage-sweep" id="stageSweep"></div>
+        <canvas id="fxCanvas"></canvas>
+        <div class="debug-layer" id="debugLayer">
+          <div class="debug-banner" id="debugBanner">SOURCE // OUTFIT_01.JSON_</div>
+          <div class="json-card" id="jsonCard"></div>
+        </div>
+      </div>
+
+      <div class="ui-panel">
+        <div class="ui-frame">
+          <div class="plaque">
+            <div class="plaque-title" id="plaqueTitle">王熙凤 · 初见华服</div>
+            <div class="plaque-sub" id="plaqueSub">第三回 · 林黛玉进贾府</div>
+          </div>
+
+          <div class="slots-wrap" id="slotsWrap"></div>
+
+          <div class="palette-panel">
+            <div class="palette-top">
+              <div class="palette-left">
+                <span class="palette-title" id="paletteTitle">色卡</span>
+                <div class="swatches" id="swatches"></div>
+              </div>
+              <span class="order-badge" id="orderBadge">01/08 · 1→6</span>
+            </div>
+            <div class="attr-line" id="attrLine"></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="retro-btn" id="btnAuto">一键换装</button>
+            <button class="retro-btn code-btn" id="btnCode">[源码]</button>
+            <button class="retro-btn" id="btnReset">复位</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="crt-overlay"></div>
+    </div>
+  </div>
+
+  <script>
+    const OUTFITS = [
+      {
+        num: "01", id: "01_fj03", snow: false, nStages: 7,
+        tab: { zh: "01 凤姐·3回", en: "01 Xifeng Ch.3" },
+        plaque: { zh: "王熙凤 · 初见华服", en: "WANG XIFENG · CH.3" },
+        chapter: { zh: "第三回 · 林黛玉进贾府", en: "Chapter 3 · First Arrival" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "彩绣辉煌 · 石青压红绿", en: "Indigo & Crimson Court" },
+        items: [
+          { icon: "fj_01_skirt.png", hex: "#1F7A5C", short: { zh: "下裙", en: "Skirt" }, color: { zh: "翡翠", en: "Jade" }, full: { zh: "翡翠撒花洋绉裙", en: "Jade Floral Crepe Skirt" }, pt: [0.50, 0.76] },
+          { icon: "fj_02_ao.png", hex: "#C0141C", short: { zh: "内袄", en: "Jacket" }, color: { zh: "大红", en: "Crimson" }, full: { zh: "缕金百蝶大红窄褃袄", en: "Gold-Butterfly Crimson Jacket" }, pt: [0.54, 0.45] },
+          { icon: "fj_03_sash.png", hex: "#A3B86C", short: { zh: "宫绦", en: "Sash" }, color: { zh: "豆绿", en: "Pea Green" }, full: { zh: "豆绿宫绦玫瑰佩", en: "Pea-Green Sash & Rose Jade" }, pt: [0.60, 0.69] },
+          { icon: "fj_04_gua.png", hex: "#232B45", short: { zh: "外褂", en: "Coat" }, color: { zh: "石青", en: "Indigo" }, full: { zh: "五彩刻丝石青银鼠褂", en: "Indigo Ermine-Lined Coat" }, pt: [0.51, 0.49] },
+          { icon: "fj_05_collar.png", hex: "#D4A13E", short: { zh: "项圈", en: "Collar" }, color: { zh: "赤金", en: "Pure Gold" }, full: { zh: "赤金盘螭璎珞圈", en: "Gold Dragon-Pattern Collar" }, pt: [0.55, 0.31] },
+          { icon: "fj_06_headpiece.png", hex: "#F2EAD7", short: { zh: "头饰", en: "Hairpin" }, color: { zh: "明珠", en: "Pearl" }, full: { zh: "金丝八宝髻五凤钗", en: "Jeweled Hairnet & Phoenix Pin" }, pt: [0.57, 0.16] },
+        ],
+      },
+      {
+        num: "02", id: "02_fj06", snow: false, nStages: 6,
+        tab: { zh: "02 凤姐·6回", en: "02 Xifeng Ch.6" },
+        plaque: { zh: "王熙凤 · 家常冬装", en: "WANG XIFENG · CH.6" },
+        chapter: { zh: "第六回 · 刘姥姥一进荣国府", en: "Chapter 6 · Granny Liu Visits" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "暖阁浓艳 · 石青配桃红", en: "Warm Chamber · Slate & Peach" },
+        items: [
+          { icon: "fj06_01_skirt.png", hex: "#B92822", short: { zh: "皮裙", en: "Fur Skirt" }, color: { zh: "大红", en: "Crimson" }, full: { zh: "大红洋绉银鼠皮裙", en: "Crimson Ermine-Lined Skirt" }, pt: [0.50, 0.76] },
+          { icon: "fj06_02_ao.png", hex: "#E37B72", short: { zh: "桃红袄", en: "Peach Coat" }, color: { zh: "桃红", en: "Peach" }, full: { zh: "桃红撒花短袄", en: "Peach Floral Short Jacket" }, pt: [0.52, 0.52] },
+          { icon: "fj06_03_cloak.png", hex: "#2B3042", short: { zh: "披风", en: "Cape" }, color: { zh: "石青", en: "Slate Blue" }, full: { zh: "石青刻丝灰鼠披风", en: "Indigo Squirrel-Lined Cloak" }, pt: [0.51, 0.55] },
+          { icon: "fj06_04_head.png", hex: "#4B3228", short: { zh: "昭君套", en: "Fur Band" }, color: { zh: "秋貂", en: "Sable Fur" }, full: { zh: "攒珠勒子貂鼠昭君套", en: "Pearl Band & Sable Headband" }, pt: [0.53, 0.26] },
+          { icon: "fj06_05_warmer.png", hex: "#C89D48", short: { zh: "手炉", en: "Warmer" }, color: { zh: "古铜", en: "Brass" }, full: { zh: "小铜火箸与手炉", en: "Hand-Warmer & Tongs" }, pt: [0.51, 0.60] },
+        ],
+      },
+      {
+        num: "03", id: "03_fj68", snow: false, nStages: 5,
+        tab: { zh: "03 凤姐·68回", en: "03 Xifeng Ch.68" },
+        plaque: { zh: "王熙凤 · 清冷素服", en: "WANG XIFENG · CH.68" },
+        chapter: { zh: "第六十八回 · 苦尤娘赚入大观园", en: "Chapter 68 · Austere Visit" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "素白青墨 · 淡妆藏锋", en: "Austere Ink & Ivory" },
+        items: [
+          { icon: "fj68_01_skirt.png", hex: "#ECE4D6", short: { zh: "素裙", en: "White Skirt" }, color: { zh: "白绫", en: "Ivory Silk" }, full: { zh: "白绫素百褶裙", en: "Plain Ivory Pleated Skirt" }, pt: [0.53, 0.77] },
+          { icon: "fj68_02_ao.png", hex: "#E2DDD2", short: { zh: "月白袄", en: "Satin Coat" }, color: { zh: "月白", en: "Moon White" }, full: { zh: "月白缎立领袄", en: "Moon-White Satin Jacket" }, pt: [0.53, 0.43] },
+          { icon: "fj68_03_cloak.png", hex: "#1B2834", short: { zh: "青披风", en: "Dark Cloak" }, color: { zh: "墨青", en: "Ink Indigo" }, full: { zh: "青缎广袖长披风", en: "Deep Indigo Satin Cloak" }, pt: [0.53, 0.55] },
+          { icon: "fj68_04_hair.png", hex: "#CBD0D6", short: { zh: "银珠钗", en: "Silver Pins" }, color: { zh: "素银", en: "Silver" }, full: { zh: "素白银器头面", en: "Plain Silver Hairpins" }, pt: [0.54, 0.17] },
+        ],
+      },
+      {
+        num: "04", id: "04_bc08", snow: false, nStages: 5,
+        tab: { zh: "04 宝钗·8回", en: "04 Baochai Ch.8" },
+        plaque: { zh: "薛宝钗 · 梨香冬装", en: "XUE BAOCHAI · CH.8" },
+        chapter: { zh: "第八回 · 比通灵金莺微露意", en: "Chapter 8 · Lixiang Courtyard" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "蜜合葱黄 · 玫瑰紫压韵", en: "Honey, Scallion & Dusty Rose" },
+        items: [
+          { icon: "bc08_01_skirt.png", hex: "#D8D29B", short: { zh: "葱黄裙", en: "Yellow Skirt" }, color: { zh: "葱黄", en: "Scallion" }, full: { zh: "葱黄绫暗花棉裙", en: "Scallion-Yellow Quilted Skirt" }, pt: [0.51, 0.76] },
+          { icon: "bc08_02_ao.png", hex: "#E8D7B8", short: { zh: "蜜合袄", en: "Honey Coat" }, color: { zh: "蜜合", en: "Honey Cream" }, full: { zh: "蜜合色宽袖棉袄", en: "Honey-Cream Quilted Jacket" }, pt: [0.51, 0.45] },
+          { icon: "bc08_03_vest.png", hex: "#8B424E", short: { zh: "比肩褂", en: "Rose Vest" }, color: { zh: "玫瑰紫", en: "Rose Purple" }, full: { zh: "玫瑰紫二色金银鼠比肩褂", en: "Rose-Purple Jinyin-shu Fur Vest" }, pt: [0.51, 0.47] },
+          { icon: "bc08_04_hoop.png", hex: "#C99A4E", short: { zh: "绣绷簪", en: "Hoop & Pin" }, color: { zh: "素金", en: "Warm Gold" }, full: { zh: "漆黑油光鬏与绣绷", en: "Glossy Bun, Pin & Hoop" }, pt: [0.57, 0.40] },
+        ],
+      },
+      {
+        num: "05", id: "05_dy89", snow: false, nStages: 5,
+        tab: { zh: "05 黛玉·89回", en: "05 Daiyu Ch.89" },
+        plaque: { zh: "林黛玉 · 潇湘写经", en: "LIN DAIYU · CH.89" },
+        chapter: { zh: "第八十九回 · 蛇影杯弓颦卿绝粒", en: "Chapter 89 · Daiyu Refuses Food" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "清雅淡妆 · 月白配杨妃", en: "Moon White, Silver & Blush" },
+        items: [
+          { icon: "dy89_01_skirt.png", hex: "#E7B4A8", short: { zh: "杨妃裙", en: "Blush Skirt" }, color: { zh: "杨妃色", en: "Blush Pink" }, full: { zh: "杨妃色绣花绵裙", en: "Blush-Pink Embroidered Skirt" }, pt: [0.51, 0.77] },
+          { icon: "dy89_02_ao.png", hex: "#EDE8DD", short: { zh: "月白袄", en: "White Coat" }, color: { zh: "月白", en: "Moon White" }, full: { zh: "月白绣花小毛皮袄", en: "Moon-White Fur-Lined Jacket" }, pt: [0.51, 0.52] },
+          { icon: "dy89_03_vest.png", hex: "#B5ACA7", short: { zh: "银鼠褂", en: "Ermine Vest" }, color: { zh: "银鼠灰", en: "Silver Grey" }, full: { zh: "银鼠无袖坎肩", en: "Silver-Grey Ermine Vest" }, pt: [0.53, 0.40] },
+          { icon: "dy89_04_pin.png", hex: "#D4A344", short: { zh: "赤金簪", en: "Gold Pin" }, color: { zh: "赤金", en: "Pure Gold" }, full: { zh: "随常云髻赤金扁簪", en: "Cloud Bun & Flat Gold Pin" }, pt: [0.54, 0.17] },
+        ],
+      },
+      {
+        num: "06", id: "06_dy49", snow: true, nStages: 6,
+        tab: { zh: "06 黛玉·49回", en: "06 Daiyu Ch.49" },
+        plaque: { zh: "林黛玉 · 踏雪红氅", en: "LIN DAIYU · CH.49" },
+        chapter: { zh: "第四十九回 · 琉璃世界白雪红梅", en: "Chapter 49 · Snow & Plum" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "雪竹映红 · 青金一点翠", en: "Snow Crimson & Teal" },
+        items: [
+          { icon: "dy_01_inner.png", hex: "#E6C6C1", short: { zh: "内袄裙", en: "Inner Set" }, color: { zh: "杨妃粉", en: "Blush Pink" }, full: { zh: "月白绣花袄杨妃粉裙", en: "Moon-White Jacket & Blush Skirt" }, pt: [0.50, 0.61] },
+          { icon: "dy_02_boots.png", hex: "#B82924", short: { zh: "小靴", en: "Red Boots" }, color: { zh: "香红", en: "Crimson" }, full: { zh: "掐金挖云红香羊皮靴", en: "Gold-Cloud Red Sheepskin Boots" }, pt: [0.50, 0.89] },
+          { icon: "dy_03_cloak.png", hex: "#C82522", short: { zh: "鹤氅", en: "Fox Cloak" }, color: { zh: "羽红", en: "Camlet Red" }, full: { zh: "大红羽纱白狐里鹤氅", en: "Red White-Fox-Lined Cloak" }, pt: [0.49, 0.52] },
+          { icon: "dy_04_sash.png", hex: "#2E524F", short: { zh: "如意绦", en: "Ruyi Sash" }, color: { zh: "青金绿", en: "Teal Silk" }, full: { zh: "青金闪绿四合如意绦", en: "Blue-Green Ruyi Waist Sash" }, pt: [0.51, 0.44] },
+          { icon: "dy_05_hood.png", hex: "#B52222", short: { zh: "雪帽", en: "Snow Hood" }, color: { zh: "绛红", en: "Deep Red" }, full: { zh: "深青镶边大红雪帽", en: "Crimson Indigo-Trim Snow Hood" }, pt: [0.49, 0.20] },
+        ],
+      },
+      {
+        num: "07", id: "07_xy49", snow: true, nStages: 6,
+        tab: { zh: "07 湘云·49回", en: "07 Xiangyun Ch.49" },
+        plaque: { zh: "史湘云 · 芦雪猎装", en: "SHI XIANGYUN · CH.49" },
+        chapter: { zh: "第四十九回 · 脂粉香娃割腥啖膻", en: "Chapter 49 · Fair Maids Feast on Venison" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "英爽明丽 · 秋香配水红", en: "Olive Gold, Rose & Sable" },
+        items: [
+          { icon: "xy49_01_boots.png", hex: "#C8A979", short: { zh: "鹿皮靴", en: "Deer Boots" }, color: { zh: "鹿皮黄", en: "Deerskin" }, full: { zh: "鹿皮平底小靴", en: "Flat Deerskin Short Boots" }, pt: [0.50, 0.86] },
+          { icon: "xy49_02_skirt.png", hex: "#D46D70", short: { zh: "狐肷裙", en: "Rose Skirt" }, color: { zh: "水红", en: "Rose Water" }, full: { zh: "水红装缎狐肷褶子", en: "Rose Brocade Fur-Trim Skirt" }, pt: [0.50, 0.63] },
+          { icon: "xy49_03_ao.png", hex: "#A89352", short: { zh: "绣龙袄", en: "Dragon Coat" }, color: { zh: "秋香", en: "Olive Gold" }, full: { zh: "秋香色绣龙银鼠短袄", en: "Olive-Gold Dragon Short Jacket" }, pt: [0.51, 0.42] },
+          { icon: "xy49_04_sash.png", hex: "#3B7A8C", short: { zh: "五色绦", en: "5-Color Sash" }, color: { zh: "五彩", en: "Five-Color" }, full: { zh: "五色宫绦与金麒麟", en: "Five-Color Sash & Gold Qilin" }, pt: [0.54, 0.54] },
+          { icon: "xy49_05_fur.png", hex: "#5C3B28", short: { zh: "昭君貂褂", en: "Fur & Hood" }, color: { zh: "大貂", en: "Sable & Red" }, full: { zh: "猩猩毡昭君套与貂鼠褂", en: "Crimson Headband & Sable Coat" }, pt: [0.53, 0.28] },
+        ],
+      },
+      {
+        num: "08", id: "08_my109", snow: false, nStages: 6,
+        tab: { zh: "08 妙玉·109回", en: "08 Miaoyu Ch.109" },
+        plaque: { zh: "妙玉 · 栊翠素服", en: "MIAOYU · CH.109" },
+        chapter: { zh: "第一百九回 · 候芳魂五儿承错爱", en: "Chapter 109 · Longcui Nunnery" },
+        source: { zh: "《红楼梦》", en: "Dream of the Red Chamber" },
+        palette: { zh: "月白水田 · 淡墨疏梅", en: "Celadon, Patchwork & Ink" },
+        items: [
+          { icon: "my109_01_skirt.png", hex: "#ECE5D4", short: { zh: "白绫裙", en: "Orchid Skirt" }, color: { zh: "淡墨白", en: "Ink Ivory" }, full: { zh: "淡墨画兰白绫裙", en: "Ink-Orchid Ivory Silk Skirt" }, pt: [0.51, 0.77] },
+          { icon: "my109_02_ao.png", hex: "#D5D9DC", short: { zh: "素绸袄", en: "Silk Robe" }, color: { zh: "月白", en: "Moon White" }, full: { zh: "月白素绸广袖袄儿", en: "Moon-White Plain Silk Jacket" }, pt: [0.51, 0.45] },
+          { icon: "my109_03_vest.png", hex: "#4D646E", short: { zh: "水田衣", en: "Patch Vest" }, color: { zh: "水田青", en: "Slate Teal" }, full: { zh: "水田青缎镶边长背心", en: "Patchwork Slate Long Vest" }, pt: [0.51, 0.55] },
+          { icon: "my109_04_sash.png", hex: "#B59C5A", short: { zh: "秋香绦", en: "Gold Cord" }, color: { zh: "秋香", en: "Autumn Gold" }, full: { zh: "秋香丝绦", en: "Autumn-Gold Silk Waist Cord" }, pt: [0.53, 0.50] },
+          { icon: "my109_05_cap.png", hex: "#2E444D", short: { zh: "妙常麈尾", en: "Cap & Whisk" }, color: { zh: "青缎", en: "Deep Teal" }, full: { zh: "妙常髻与麈尾念珠", en: "Miaochang Cap, Whisk & Beads" }, pt: [0.51, 0.17] },
+        ],
+      },
+    ];
+
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") === "en" ? "en" : "zh";
+    let currentIdx = Math.max(0, OUTFITS.findIndex(o => o.id === params.get("char")));
+    let stage = 0;
+    let debugOn = false;
+    let autoTimer = null;
+
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, dur = 0.08, type = "triangle", gainVal = 0.13, delay = 0) {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const t0 = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(gainVal, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      } catch (_) {}
+    }
+
+    function playEquipSfx(idx) {
+      const pairs = [[523.25, 783.99], [587.33, 880.0], [659.25, 987.77], [698.46, 1046.5], [783.99, 1174.66], [880.0, 1318.51]];
+      const [f1, f2] = pairs[idx % pairs.length];
+      playTone(f1, 0.08, "square", 0.055, 0);
+      playTone(f2, 0.24, "triangle", 0.13, 0.06);
+    }
+
+    function playFanfare() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => playTone(f, 0.42, "triangle", 0.11, i * 0.065));
+    }
+
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    const sparkles = [];
+    const snow = Array.from({ length: 34 }, () => ({
+      x: Math.random(), y: Math.random(),
+      vy: 0.06 + Math.random() * 0.06, vx: (Math.random() - 0.5) * 0.02,
+      sz: Math.random() > 0.5 ? 4 : 3, ph: Math.random() * Math.PI * 2,
+    }));
+
+    function spawnSparkles(nx, ny) {
+      for (let k = 0; k < 8; k++) {
+        sparkles.push({ x: nx, y: ny, ang: (k / 8) * Math.PI * 2 + 0.25, t: 0, maxT: 0.65, dist: 0.08 + (k % 2) * 0.035, gold: k % 2 === 0 });
+      }
+    }
+
+    let lastFx = performance.now();
+    function tickFx(now) {
+      const dt = Math.min(0.1, (now - lastFx) / 1000);
+      lastFx = now;
+      const rect = fxCanvas.getBoundingClientRect();
+      if (fxCanvas.width !== Math.round(rect.width) || fxCanvas.height !== Math.round(rect.height)) {
+        fxCanvas.width = Math.max(1, Math.round(rect.width));
+        fxCanvas.height = Math.max(1, Math.round(rect.height));
+      }
+      const w = fxCanvas.width, h = fxCanvas.height;
+      fxCtx.clearRect(0, 0, w, h);
+
+      if (OUTFITS[currentIdx].snow) {
+        fxCtx.fillStyle = "rgba(255,255,255,0.78)";
+        for (const s of snow) {
+          s.y = (s.y + s.vy * dt) % 1;
+          s.x = (s.x + (s.vx + Math.sin(now * 0.0014 + s.ph) * 0.012) * dt + 1) % 1;
+          fxCtx.fillRect(Math.round((0.06 + s.x * 0.88) * w), Math.round((0.06 + s.y * 0.88) * h), s.sz, s.sz);
+        }
+      }
+
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.t += dt;
+        if (sp.t >= sp.maxT) { sparkles.splice(i, 1); continue; }
+        const p = sp.t / sp.maxT;
+        const r = (0.02 + sp.dist * p) * Math.min(w, h);
+        const cx = Math.round(sp.x * w + Math.cos(sp.ang) * r);
+        const cy = Math.round(sp.y * h + Math.sin(sp.ang) * r);
+        const sz = p < 0.35 ? 3 : p < 0.7 ? 2 : 1;
+        const px = 3;
+        fxCtx.fillStyle = sp.gold ? `rgba(255, 244, 180, ${(1 - p * 0.85).toFixed(2)})` : `rgba(255, 255, 255, ${(1 - p * 0.85).toFixed(2)})`;
+        fxCtx.fillRect(cx - 1, cy - 1, px, px);
+        for (let k = 1; k <= sz; k++) {
+          fxCtx.fillRect(cx - 1, cy - k * px - 1, px, px);
+          fxCtx.fillRect(cx - 1, cy + k * px - 1, px, px);
+          fxCtx.fillRect(cx - k * px - 1, cy - 1, px, px);
+          fxCtx.fillRect(cx + k * px - 1, cy - 1, px, px);
+        }
+      }
+      requestAnimationFrame(tickFx);
+    }
+    requestAnimationFrame(tickFx);
+
+    function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+
+    function renderJsonCard(o) {
+      const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const layers = o.items.map((it, i) => `    <span class="j-arr">"${String(i + 1).padStart(2, "0")}_${esc(it.full[lang])}"</span>${i < o.items.length - 1 ? "," : ""}`).join("\n");
+      return `<span class="j-punc">{</span>
+  <span class="j-key">"chapter"</span>: <span class="j-str">"${esc(o.chapter[lang])}"</span>,
+  <span class="j-key">"character"</span>: <span class="j-str">"${esc(o.plaque[lang].split(" · ")[0])}"</span>,
+  <span class="j-key">"fps"</span>: <span class="j-num">12</span>,
+  <span class="j-key">"palette"</span>: <span class="j-str">"${esc(o.palette[lang])}"</span>,
+  <span class="j-key">"layers"</span>: <span class="j-punc">[</span>
+${layers}
+  <span class="j-punc">]</span>,
+  <span class="j-key">"source"</span>: <span class="j-str">"${esc(o.source[lang])}"</span>
+<span class="j-punc">}</span>`;
+    }
+
+    function buildTabs() {
+      const wrap = document.getElementById("archiveTabs");
+      wrap.innerHTML = "";
+      OUTFITS.forEach((o, i) => {
+        const b = document.createElement("button");
+        b.className = "char-tab" + (i === currentIdx ? " active" : "");
+        b.textContent = o.tab[lang];
+        b.addEventListener("click", () => {
+          if (i === currentIdx) return;
+          stopAuto();
+          currentIdx = i;
+          stage = 0;
+          debugOn = false;
+          playTone(659.25, 0.08, "triangle", 0.09);
+          buildOutfitDom();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function buildOutfitDom() {
+      const o = OUTFITS[currentIdx];
+      buildTabs();
+
+      const stack = document.getElementById("stageStack");
+      stack.innerHTML = "";
+      for (let i = 0; i < o.nStages; i++) {
+        const img = document.createElement("img");
+        img.src = `./assets/stages/${o.id}/stage_${i}.png`;
+        img.alt = `${o.plaque[lang]} stage ${i}`;
+        img.className = "stage-img" + (i === stage ? " active" : "");
+        stack.appendChild(img);
+      }
+
+      const slotsWrap = document.getElementById("slotsWrap");
+      slotsWrap.innerHTML = "";
+      const row1 = document.createElement("div"); row1.className = "slots-row";
+      const row2 = document.createElement("div"); row2.className = "slots-row";
+      const splitAt = o.items.length === 4 ? 2 : 3;
+
+      o.items.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "slot-card";
+        btn.innerHTML = `
+          <div class="slot-box">
+            <img src="./assets/icons/${item.icon}" alt="${item.short[lang]}" />
+            <span class="slot-num">${idx + 1}</span>
+            <span class="slot-check">✓</span>
+          </div>
+          <span class="slot-label">${item.short[lang]}</span>
+        `;
+        btn.addEventListener("click", () => onSlotClick(idx));
+        (idx < splitAt ? row1 : row2).appendChild(btn);
+      });
+      slotsWrap.appendChild(row1);
+      slotsWrap.appendChild(row2);
+
+      const sw = document.getElementById("swatches");
+      sw.innerHTML = "";
+      o.items.forEach(item => {
+        const el = document.createElement("div");
+        el.className = "swatch";
+        el.title = `${item.color[lang]} ${item.hex}`;
+        sw.appendChild(el);
+      });
+
+      document.getElementById("debugBanner").textContent = `SOURCE // OUTFIT_${o.num}.JSON_`;
+      document.getElementById("jsonCard").innerHTML = renderJsonCard(o);
+      renderState();
+    }
+
+    function renderState(warnMsg = null) {
+      const o = OUTFITS[currentIdx];
+      document.getElementById("plaqueTitle").textContent = o.plaque[lang];
+      document.getElementById("plaqueSub").textContent = o.chapter[lang];
+      document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中文";
+      document.getElementById("paletteTitle").textContent = lang === "zh" ? "色卡" : "PALETTE";
+      document.getElementById("orderBadge").textContent = `${o.num}/08 · 1→${o.items.length}`;
+      document.getElementById("btnAuto").textContent = lang === "zh" ? "一键换装" : "AUTO DRESS";
+      document.getElementById("btnCode").textContent = lang === "zh" ? "[源码]" : "[CODE]";
+      document.getElementById("btnReset").textContent = lang === "zh" ? "复位" : "RESET";
+      document.getElementById("btnCode").classList.toggle("active", debugOn);
+      document.getElementById("debugLayer").classList.toggle("on", debugOn);
+
+      document.querySelectorAll("#stageStack .stage-img").forEach((el, i) => el.classList.toggle("active", i === stage));
+      document.querySelectorAll(".slot-card").forEach((card, idx) => {
+        const equipped = idx < stage;
+        const isNext = idx === stage;
+        card.classList.toggle("equipped", equipped);
+        card.classList.toggle("next-guide", isNext);
+        card.classList.toggle("locked", !equipped && !isNext);
+      });
+      document.querySelectorAll(".swatch").forEach((el, idx) => {
+        const lit = idx < stage;
+        el.classList.toggle("lit", lit);
+        el.style.background = lit ? o.items[idx].hex : "#141e2c";
+      });
+
+      const attr = document.getElementById("attrLine");
+      attr.classList.toggle("wrap-en", lang === "en");
+      if (warnMsg) {
+        attr.innerHTML = `<span class="attr-warn">${warnMsg}</span>`;
+      } else if (debugOn) {
+        attr.innerHTML = `<span class="attr-debug">${lang === "zh" ? "SOURCE // JSON 图层检视模式 ON（再点 [源码] 还原）" : "SOURCE // JSON LAYER VIEW ON (CLICK [CODE] TO EXIT)"}</span>`;
+      } else if (stage === 0) {
+        attr.textContent = lang === "zh" ? `READY // 请按由里及外顺序先穿 ① ${o.items[0].short.zh}` : `READY // Click #1 ${o.items[0].short.en} to dress inside out`;
+      } else {
+        const it = o.items[stage - 1];
+        attr.innerHTML = `<span class="attr-hex">#${stage} ${it.hex}</span><span>· ${it.color[lang]} · ${it.full[lang]}</span>`;
+      }
+    }
+
+    function equipNext() {
+      const o = OUTFITS[currentIdx];
+      if (stage >= o.items.length) return;
+      const it = o.items[stage];
+      stage += 1;
+      playEquipSfx(stage - 1);
+      spawnSparkles(it.pt[0], it.pt[1]);
+      const fl = document.getElementById("stageFlash");
+      fl.classList.add("pop");
+      setTimeout(() => fl.classList.remove("pop"), 150);
+      renderState();
+      if (stage === o.items.length) {
+        playFanfare();
+        const sw = document.getElementById("stageSweep");
+        sw.classList.remove("run");
+        void sw.offsetWidth;
+        sw.classList.add("run");
+      }
+    }
+
+    function onSlotClick(idx) {
+      stopAuto();
+      const o = OUTFITS[currentIdx];
+      if (idx === stage) {
+        equipNext();
+      } else if (idx > stage) {
+        playTone(320, 0.08, "square", 0.055);
+        const need = o.items[stage];
+        renderState(lang === "zh" ? `请按穿衣顺序先穿第 ${stage + 1} 件：${need.short.zh}（${need.full.zh}）` : `Follow dressing order: equip #${stage + 1} ${need.short.en} first`);
+      } else {
+        stage = idx;
+        playTone(440, 0.07, "triangle", 0.08);
+        renderState();
+      }
+    }
+
+    document.getElementById("btnAuto").addEventListener("click", () => {
+      stopAuto();
+      const o = OUTFITS[currentIdx];
+      if (stage >= o.items.length) stage = 0;
+      debugOn = false;
+      renderState();
+      equipNext();
+      autoTimer = setInterval(() => {
+        if (stage >= o.items.length) stopAuto();
+        else equipNext();
+      }, 880);
+    });
+
+    document.getElementById("btnCode").addEventListener("click", () => {
+      debugOn = !debugOn;
+      if (debugOn) {
+        playTone(784, 0.08, "square", 0.055, 0);
+        playTone(1174.66, 0.16, "triangle", 0.11, 0.06);
+      } else {
+        playTone(1046.5, 0.30, "triangle", 0.13, 0);
+      }
+      renderState();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      stopAuto();
+      stage = 0;
+      debugOn = false;
+      playTone(392, 0.09, "triangle", 0.09);
+      renderState();
+    });
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "zh" ? "en" : "zh";
+      document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+      playTone(740, 0.07, "triangle", 0.09);
+      buildOutfitDom();
+    });
+
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    buildOutfitDom();
+  </script>
+</body>
+</html>

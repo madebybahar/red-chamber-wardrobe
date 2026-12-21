@@ -1,0 +1,49 @@
+This repository holds material under different terms, by path.
+
+1. MIT License (full text below):
+   game/index.html (the dress-up game's HTML, CSS and JavaScript)
+
+2. Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0),
+   https://creativecommons.org/licenses/by-nc/4.0/ , to the extent the material
+   is protected by copyright. Share and adapt for non-commercial purposes,
+   with credit:
+   - game/assets/icons/ and game/assets/stages/ (the game's images)
+   - outfits/ (portraits, pixel images and research notes)
+   - research/*.md (research text)
+   - media/ (covers, screenshots, film)
+   - README.md, README.zh.md, NOTICE.md
+
+3. ORIGIN.md and ORIGIN.zh.md are personal writing by Bahar. All rights
+   reserved; short quotations with a link back are welcome.
+
+4. Not covered by this repository's licenses; each keeps its own status:
+   - game/assets/fonts/ (each font under its own license; see NOTICE.md)
+   - research/images/ (two museum images; see NOTICE.md)
+   - Text of Dream of the Red Chamber and other pre-modern works quoted in
+     the research (public domain)
+   - Short quotations from modern books and articles, which belong to their
+     authors and are quoted with the source
+
+-------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Bahar
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
